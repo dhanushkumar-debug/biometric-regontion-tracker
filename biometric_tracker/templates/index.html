@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biometric Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Biometric Attendance System</h1>
+        </header>
+        
+        <div class="dashboard">
+            <div class="card">
+                <h2>Register Student</h2>
+                <p>Register new students with face recognition</p>
+                <a href="/register" class="btn">Register</a>
+            </div>
+            
+            <div class="card">
+                <h2>Mark Attendance</h2>
+                <p>Mark attendance using face recognition</p>
+                <a href="/mark-attendance" class="btn btn-success">Mark Attendance</a>
+            </div>
+            
+            <div class="card">
+                <h2>View Today's Attendance</h2>
+                <p>Check who's present today</p>
+                <a href="/view-attendance" class="btn btn-info">View Attendance</a>
+            </div>
+            
+            <div class="card">
+                <h2>View All Students</h2>
+                <p>See all registered students</p>
+                <a href="/view-students" class="btn btn-warning">View Students</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

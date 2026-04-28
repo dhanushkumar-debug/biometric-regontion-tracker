@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registered Students</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Registered Students</h1>
+            <a href="/" class="back-link">Back to Home</a>
+        </header>
+        
+        {% if students %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Roll Number</th>
+                        <th>Registered At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr id="student-{{ student.rollno }}">
+                        <td>{{ student.name }}</td>
+                        <td>{{ student.rollno }}</td>
+                        <td>{{ student.registered_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td><button class="btn-delete" data-rollno="{{ student.rollno }}">Delete</button></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="total">Total Students: {{ students|length }}</p>
+        </div>
+        {% else %}
+        <div class="message">No students registered yet.</div>
+        {% endif %}
+        
+        <script>
+            document.querySelectorAll('.btn-delete').forEach(button => {
+                button.addEventListener('click', async (e) => {
+                    const rollno = e.target.dataset.rollno;
+                    if (confirm('Are you sure you want to delete this student?')) {
+                        const response = await fetch(`/api/delete-student/${rollno}`, {
+                            method: 'POST'
+                        });
+                        const result = await response.json();
+                        if (result.success) {
+                            document.getElementById(`student-${rollno}`).remove();
+                            alert(result.message);
+                        } else {
+                            alert(result.message);
+                        }
+                    }
+                });
+            });
+        </script>
+    </div>
+</body>
+</html>

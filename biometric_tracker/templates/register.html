@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Student</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Register New Student</h1>
+            <a href="/" class="back-link">Back to Home</a>
+        </header>
+        
+        <div class="form-container">
+            <div class="register-layout">
+                <div class="form-fields">
+                    <div class="input-group">
+                        <label>Name:</label>
+                        <input type="text" id="name" placeholder="Enter student name" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Roll Number:</label>
+                        <input type="text" id="rollno" placeholder="Enter roll number" required>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="captureBtn" class="btn">Capture Face</button>
+                        <button id="registerBtn" class="btn btn-success" style="display:none;">Register</button>
+                    </div>
+                    
+                    <div id="message" class="message"></div>
+                </div>
+                
+                <div class="camera-section">
+                    <div class="camera-container">
+                        <video id="video" autoplay></video>
+                        <canvas id="canvas" style="display:none;"></canvas>
+                        <img id="preview" style="display:none;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const preview = document.getElementById('preview');
+        const captureBtn = document.getElementById('captureBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const messageDiv = document.getElementById('message');
+        let capturedImage = null;
+        
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                video.srcObject = stream;
+                video.addEventListener('loadedmetadata', () => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                });
+            })
+            .catch(err => showMessage('Camera access denied', 'error'));
+        
+        captureBtn.addEventListener('click', () => {
+            if (video.videoWidth === 0 || video.videoHeight === 0) {
+                showMessage('Camera not ready. Please wait.', 'error');
+                return;
+            }
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            capturedImage = canvas.toDataURL('image/jpeg', 0.9);
+            preview.src = capturedImage;
+            preview.style.display = 'block';
+            registerBtn.style.display = 'inline-block';
+            showMessage('Face captured! Click Register to save.', 'success');
+        });
+        
+        registerBtn.addEventListener('click', async () => {
+            const name = document.getElementById('name').value.trim();
+            const rollno = document.getElementById('rollno').value.trim();
+            
+            if (!name || !rollno) {
+                showMessage('Please enter name and roll number', 'error');
+                return;
+            }
+            
+            if (!capturedImage) {
+                showMessage('Please capture face first', 'error');
+                return;
+            }
+            
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, rollno, image: capturedImage })
+            });
+            
+            const result = await response.json();
+            showMessage(result.message, result.success ? 'success' : 'error');
+            
+            if (result.success) {
+                document.getElementById('name').value = '';
+                document.getElementById('rollno').value = '';
+                preview.style.display = 'none';
+                registerBtn.style.display = 'none';
+            }
+        });
+        
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type;
+        }
+    </script>
+</body>
+</html>
